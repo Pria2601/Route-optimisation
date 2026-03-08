@@ -197,7 +197,7 @@ export default function Loader() {
 
     const uploadFile = async () => {
       const formData = new FormData();
-      
+
       if (file) {
         formData.append("file", file);
       } else if (testcaseName) {
@@ -205,15 +205,25 @@ export default function Loader() {
       }
 
       try {
-        const apiBase =
-          import.meta.env.VITE_API_BASE_URL || "https://vellora-vx37.onrender.com/";
+        // 1. Use localhost as fallback if running locally, and strip any trailing slash
+        const rawApiBase = import.meta.env.VITE_API_BASE_URL || "http://localhost:8000";
+        const apiBase = rawApiBase.replace(/\/$/, "");
 
         const res = await fetch(`${apiBase}/api/upload/`, {
           method: "POST",
           body: formData,
         });
 
-        const data = await res.json();
+        // 2. Read as text first to catch HTML error pages
+        const responseText = await res.text();
+
+        let data;
+        try {
+          data = JSON.parse(responseText);
+        } catch (parseError) {
+          console.error("Server returned non-JSON response:", responseText.substring(0, 200));
+          throw new Error("Server did not return JSON. Check your backend terminal for errors or verify the API URL.");
+        }
 
         if (res.ok && data.status === "success") {
           setResult(data.data);
