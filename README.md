@@ -133,6 +133,9 @@ npm run dev
 ## Future Enhancements
 
 * **Real-Time Traffic Integration:** Incorporate live traffic data into the `Eval_Segment_Cost` function to improve arrival time predictions and enhance real-world route accuracy.
+*  **Machine Learning-Based Penalty Weighting:** Instead of static weights for soft constraints, use reinforcement learning to dynamically adjust weights based on seasonal trends and historical SLA performance.
+*  **Predictive Demand Modeling:** Utilize historical request data to predict "Demand Surges". By pre-positioning the fleet in high-density geographic clusters before the morning commute begins, the engine can further minimize deadhead distance penalties.
+*  **In-App Employee Feedback Loop:** Integrate a rating system where employees can report on ride quality or driver professionalism. This data could be fed back into the vehicle preference penalties, rewarding high-performing drivers with more frequent route assignments.
 
 ## Conclusion
 
