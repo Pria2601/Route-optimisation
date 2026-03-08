@@ -206,7 +206,7 @@ export default function Loader() {
 
       try {
         // 1. Use localhost as fallback if running locally, and strip any trailing slash
-        const rawApiBase = import.meta.env.VITE_API_BASE_URL || "http://localhost:8000";
+        const rawApiBase = import.meta.env.VITE_API_BASE_URL || "https://vellora-vx37.onrender.com";
         const apiBase = rawApiBase.replace(/\/$/, "");
 
         const res = await fetch(`${apiBase}/api/upload/`, {
@@ -556,7 +556,7 @@ const straightRoutes = useMemo(() => {
         return;
       }
 
-      const apiBase = import.meta.env.VITE_API_BASE_URL || "http://localhost:8000";
+      const apiBase = import.meta.env.VITE_API_BASE_URL || "https://vellora-vx37.onrender.com";
       const nextAddedEmployees = [...addedEmployees, employeeData];
       const formDataUpload = new FormData();
       formDataUpload.append("entity_type", "employee");
@@ -610,7 +610,7 @@ const straightRoutes = useMemo(() => {
         return;
       }
 
-      const apiBase = import.meta.env.VITE_API_BASE_URL || "http://localhost:8000";
+      const apiBase = import.meta.env.VITE_API_BASE_URL || "https://vellora-vx37.onrender.com";
       const nextAddedVehicles = [...addedVehicles, vehicleData];
       const formDataUpload = new FormData();
       formDataUpload.append("entity_type", "vehicle");
