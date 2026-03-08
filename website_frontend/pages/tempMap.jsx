@@ -695,11 +695,11 @@ export default function Loader() {
             <div className="space-y-2 text-sm">
               <div className="flex justify-between">
                 <span className="text-[#616161]">Baseline</span>
-                <span className="font-medium">${baselineTotal.toFixed(2)}</span>
+                <span className="font-medium">₹{baselineTotal.toFixed(2)}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-[#616161]">Optimized</span>
-                <span className="font-medium">${optimizedTotal.toFixed(2)}</span>
+                <span className="font-medium">₹{optimizedTotal.toFixed(2)}</span>
               </div>
               <div className="flex justify-between pt-2 border-t border-[#eee]">
                 <span className="text-[#616161]">Savings</span>
