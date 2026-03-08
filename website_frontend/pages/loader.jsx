@@ -31,7 +31,7 @@ export default function Loader() {
 
       try {
         const apiBase =
-          import.meta.env.VITE_API_BASE_URL || "https://your-render-backend.onrender.com/";
+          import.meta.env.VITE_API_BASE_URL || "https://vellora-vx37.onrender.com/";
 
         const res = await fetch(`${apiBase}/api/upload/`, {
           method: "POST",

@@ -43,7 +43,7 @@ export default function UploadBox() {
 
       console.log("Uploading file:", file.name); // helps confirm click happened
 
-      const res = await fetch("https://your-render-backend.onrender.com/api/upload/", {
+      const res = await fetch("https://vellora-vx37.onrender.com/api/upload/", {
         method: "POST",
         body: formData,
       });
