@@ -73,12 +73,17 @@ The Giant Tour is optimally divided into feasible vehicle trips using a **Dynami
 cd backend
 ```
 
-2. Create and activate a virtual environment:
+2. Create and activate a virtual environment for windows and mac respectively:
 
+(windows)
 ```bash
 python -m venv venv
 venv\Scripts\activate
-
+```
+(mac)
+```bash
+python3 -m venv venv
+source venv/bin/activate 
 ```
 
 3. Install dependencies:
