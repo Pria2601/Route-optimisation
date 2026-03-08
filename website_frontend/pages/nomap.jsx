@@ -206,7 +206,7 @@ export default function Loader() {
 
       try {
         const apiBase =
-          import.meta.env.VITE_API_BASE_URL || "http://localhost:8000";
+          import.meta.env.VITE_API_BASE_URL || "https://your-render-backend.onrender.com/";
 
         const res = await fetch(`${apiBase}/api/upload/`, {
           method: "POST",

@@ -43,7 +43,7 @@ export default function UploadBox() {
 
       console.log("Uploading file:", file.name); // helps confirm click happened
 
-      const res = await fetch("http://127.0.0.1:8000/api/upload/", {
+      const res = await fetch("https://your-render-backend.onrender.com/api/upload/", {
         method: "POST",
         body: formData,
       });
