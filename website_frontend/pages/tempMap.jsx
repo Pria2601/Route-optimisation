@@ -58,7 +58,7 @@ const depotIcon = createSvgIcon(
     <rect x="18" y="12.5" width="2.5" height="2.5" rx="0.4" fill="#ffffff" />
   </svg>
 `,
-  28
+  28,
 );
 
 const employeeIcon = createSvgIcon(
@@ -69,15 +69,35 @@ const employeeIcon = createSvgIcon(
     <ellipse cx="9" cy="12.2" rx="4.2" ry="2.2" fill="white" />
   </svg>
 `,
-  18
+  18,
 );
 
 const COLORS = [
-  "#e11d48", "#2563eb", "#16a34a", "#f97316", "#7c3aed",
-  "#0891b2", "#dc2626", "#65a30d", "#d97706", "#0d9488",
-  "#9333ea", "#f43f5e", "#0284c7", "#22c55e", "#ea580c",
-  "#a855f7", "#14b8a6", "#ef4444", "#84cc16", "#f59e0b",
-  "#06b6d4", "#8b5cf6", "#10b981", "#3b82f6", "#ec4899",
+  "#e11d48",
+  "#2563eb",
+  "#16a34a",
+  "#f97316",
+  "#7c3aed",
+  "#0891b2",
+  "#dc2626",
+  "#65a30d",
+  "#d97706",
+  "#0d9488",
+  "#9333ea",
+  "#f43f5e",
+  "#0284c7",
+  "#22c55e",
+  "#ea580c",
+  "#a855f7",
+  "#14b8a6",
+  "#ef4444",
+  "#84cc16",
+  "#f59e0b",
+  "#06b6d4",
+  "#8b5cf6",
+  "#10b981",
+  "#3b82f6",
+  "#ec4899",
 ];
 
 const PREDEFINED_TESTCASES = [
@@ -103,7 +123,13 @@ function MapControls({ bounds }) {
   return (
     <div
       className="leaflet-top leaflet-right"
-      style={{ marginTop: 80, marginRight: 12, zIndex: 99999, pointerEvents: 'auto', position: 'absolute' }}
+      style={{
+        marginTop: 80,
+        marginRight: 12,
+        zIndex: 99999,
+        pointerEvents: "auto",
+        position: "absolute",
+      }}
     >
       <div
         className="flex flex-col rounded-[var(--radius-card)] overflow-hidden"
@@ -111,7 +137,7 @@ function MapControls({ bounds }) {
           background: "#fff",
           boxShadow: "var(--shadow-float)",
           border: "1px solid rgba(0,0,0,0.06)",
-          pointerEvents: 'auto',
+          pointerEvents: "auto",
         }}
       >
         <button
@@ -154,6 +180,16 @@ function formatTime(min) {
     .padStart(2, "0")}`;
 }
 
+function formatDurationText(min) {
+  if (!Number.isFinite(Number(min))) return "--";
+  const normalizedMin = Math.max(0, Math.round(Number(min)));
+  const hours = Math.floor(normalizedMin / 60);
+  const minutes = normalizedMin % 60;
+  return `${hours} ${hours === 1 ? "hour" : "hours"} ${minutes} ${
+    minutes === 1 ? "min" : "mins"
+  }`;
+}
+
 function parseHHMMToMin(value) {
   if (typeof value !== "string") return NaN;
   const raw = value.trim();
@@ -171,7 +207,8 @@ export default function Loader() {
   const file = location.state?.file;
   const testcaseName = location.state?.testcaseName;
   const effectiveTestcaseName =
-    testcaseName || (PREDEFINED_TESTCASES.includes(file?.name) ? file.name : "");
+    testcaseName ||
+    (PREDEFINED_TESTCASES.includes(file?.name) ? file.name : "");
 
   const [loading, setLoading] = useState(true);
   const [result, setResult] = useState(null);
@@ -197,7 +234,7 @@ export default function Loader() {
 
     const uploadFile = async () => {
       const formData = new FormData();
-      
+
       if (file) {
         formData.append("file", file);
       } else if (testcaseName) {
@@ -206,7 +243,8 @@ export default function Loader() {
 
       try {
         const apiBase =
-          import.meta.env.VITE_API_BASE_URL || "https://vellora-vx37.onrender.com";
+          import.meta.env.VITE_API_BASE_URL ||
+          "https://vellora-vx37.onrender.com";
 
         const res = await fetch(`${apiBase}/api/upload/`, {
           method: "POST",
@@ -239,7 +277,22 @@ export default function Loader() {
   const baselineTotal = Number(costComparison?.baseline_total || 0);
   const optimizedTotal = Number(costComparison?.optimized_total || 0);
   const savingsTotal = Number(costComparison?.savings_total || 0);
-  const savingsTotalPct = baselineTotal > 0 ? (savingsTotal / baselineTotal) * 100 : 0;
+  const savingsTotalPct =
+    baselineTotal > 0 ? (savingsTotal / baselineTotal) * 100 : 0;
+
+  const totalBaselineTimeMin = employeeCostComparison.reduce(
+    (sum, row) => sum + Number(row.baseline_time_min || 0),
+    0,
+  );
+  const totalOptimizedTimeMin = employeeCostComparison.reduce(
+    (sum, row) => sum + Number(row.optimized_time_min || 0),
+    0,
+  );
+  const timeSavingsMin = totalBaselineTimeMin - totalOptimizedTimeMin;
+  const timeSavingsPct =
+    totalBaselineTimeMin > 0
+      ? (timeSavingsMin / totalBaselineTimeMin) * 100
+      : 0;
 
   const employeeMap = useMemo(() => {
     const map = new Map();
@@ -279,7 +332,7 @@ export default function Loader() {
 
         return Number(item.depart_min);
       }),
-    [schedule, pickupMinByEmployee]
+    [schedule, pickupMinByEmployee],
   );
 
   const employeeTimingById = useMemo(() => {
@@ -296,14 +349,12 @@ export default function Loader() {
   const depot = useMemo(() => {
     if (employees.length > 0)
       return [employees[0].drop_lat, employees[0].drop_lng];
-    return [28.6139, 77.2090];
+    return [28.6139, 77.209];
   }, [employees]);
 
   /* ---------------- Employee Trip Info ---------------- */
   const getEmployeeTripInfo = (employeeId) => {
-    const trip = schedule.find((item) =>
-      item.employees.includes(employeeId)
-    );
+    const trip = schedule.find((item) => item.employees.includes(employeeId));
 
     if (!trip) return null;
 
@@ -368,7 +419,7 @@ export default function Loader() {
             color: COLORS[idx % COLORS.length],
             coords,
           };
-        })
+        }),
       );
 
       setRoutes(built.filter(Boolean));
@@ -397,12 +448,14 @@ export default function Loader() {
       "Baseline Cost": Number(row.baseline_cost || 0).toFixed(2),
       "Optimized Cost": Number(row.optimized_cost || 0).toFixed(2),
       "Absolute Cost Saving": Number(
-        row.absolute_cost_saving ?? Math.abs(Number(row.savings || 0))
+        row.absolute_cost_saving ?? Math.abs(Number(row.savings || 0)),
       ).toFixed(2),
       "Baseline Time": row.baseline_time || formatTime(row.baseline_time_min),
-      "Optimized Time": row.optimized_time || formatTime(row.optimized_time_min),
+      "Optimized Time":
+        row.optimized_time || formatTime(row.optimized_time_min),
       "Absolute Time Saving": Number(
-        row.absolute_time_saving_min ?? Math.abs(Number(row.time_savings_min || 0))
+        row.absolute_time_saving_min ??
+          Math.abs(Number(row.time_savings_min || 0)),
       ).toFixed(2),
       "% Saving Cost": Number(row.cost_saving_pct || 0).toFixed(2),
       "% Saving Time": Number(row.time_saving_pct || 0).toFixed(2),
@@ -423,46 +476,81 @@ export default function Loader() {
 
       const totalBaselineTimeMin = employeeCostComparison.reduce(
         (sum, row) => sum + Number(row.baseline_time_min || 0),
-        0
+        0,
       );
       const totalOptimizedTimeMin = employeeCostComparison.reduce(
         (sum, row) => sum + Number(row.optimized_time_min || 0),
-        0
+        0,
       );
 
       const absoluteCostSaving = Math.abs(baselineTotal - optimizedTotal);
-      const costSavingPct = baselineTotal > 0
-        ? Math.abs(((baselineTotal - optimizedTotal) / baselineTotal) * 100)
-        : 0;
+      const costSavingPct =
+        baselineTotal > 0
+          ? Math.abs(((baselineTotal - optimizedTotal) / baselineTotal) * 100)
+          : 0;
 
-      const absoluteTimeSavingMin = Math.abs(totalBaselineTimeMin - totalOptimizedTimeMin);
-      const timeSavingPct = totalBaselineTimeMin > 0
-        ? Math.abs(((totalBaselineTimeMin - totalOptimizedTimeMin) / totalBaselineTimeMin) * 100)
-        : 0;
+      const absoluteTimeSavingMin = Math.abs(
+        totalBaselineTimeMin - totalOptimizedTimeMin,
+      );
+      const timeSavingPct =
+        totalBaselineTimeMin > 0
+          ? Math.abs(
+              ((totalBaselineTimeMin - totalOptimizedTimeMin) /
+                totalBaselineTimeMin) *
+                100,
+            )
+          : 0;
 
       const summaryRows = [
-        { metric: "Total Baseline Cost", value: Number(baselineTotal || 0).toFixed(2) },
-        { metric: "Total Optimized Cost", value: Number(optimizedTotal || 0).toFixed(2) },
-        { metric: "Absolute Cost Saving", value: Number(absoluteCostSaving || 0).toFixed(2) },
-        { metric: "% Cost Saving", value: Number(costSavingPct || 0).toFixed(2) },
-        { metric: "Total Baseline Time", value: Number(totalBaselineTimeMin || 0).toFixed(2) },
-        { metric: "Total Optimized Time", value: Number(totalOptimizedTimeMin || 0).toFixed(2) },
-        { metric: "Absolute Time Saving", value: Number(absoluteTimeSavingMin || 0).toFixed(2) },
-        { metric: "% Time Saving", value: Number(timeSavingPct || 0).toFixed(2) },
+        {
+          metric: "Total Baseline Cost",
+          value: Number(baselineTotal || 0).toFixed(2),
+        },
+        {
+          metric: "Total Optimized Cost",
+          value: Number(optimizedTotal || 0).toFixed(2),
+        },
+        {
+          metric: "Absolute Cost Saving",
+          value: Number(absoluteCostSaving || 0).toFixed(2),
+        },
+        {
+          metric: "% Cost Saving",
+          value: Number(costSavingPct || 0).toFixed(2),
+        },
+        {
+          metric: "Total Baseline Time",
+          value: Number(totalBaselineTimeMin || 0).toFixed(2),
+        },
+        {
+          metric: "Total Optimized Time",
+          value: Number(totalOptimizedTimeMin || 0).toFixed(2),
+        },
+        {
+          metric: "Absolute Time Saving",
+          value: Number(absoluteTimeSavingMin || 0).toFixed(2),
+        },
+        {
+          metric: "% Time Saving",
+          value: Number(timeSavingPct || 0).toFixed(2),
+        },
       ];
 
       XLSX.utils.book_append_sheet(
         workbook,
         XLSX.utils.json_to_sheet(summaryRows),
-        "Summary"
+        "Summary",
       );
       XLSX.utils.book_append_sheet(
         workbook,
         XLSX.utils.json_to_sheet(comparisonRows),
-        "Cost_Time_Comparison"
+        "Cost_Time_Comparison",
       );
 
-      const timestamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
+      const timestamp = new Date()
+        .toISOString()
+        .slice(0, 19)
+        .replace(/[:T]/g, "-");
       XLSX.writeFile(workbook, `optimized-output-${timestamp}.xlsx`);
     } finally {
       setIsExporting(false);
@@ -496,13 +584,17 @@ export default function Loader() {
         return;
       }
 
-      const apiBase = import.meta.env.VITE_API_BASE_URL || "http://localhost:8000";
+      const apiBase =
+        import.meta.env.VITE_API_BASE_URL || "http://localhost:8000";
       const nextAddedEmployees = [...addedEmployees, employeeData];
       const formDataUpload = new FormData();
       formDataUpload.append("entity_type", "employee");
       formDataUpload.append("testcase_name", effectiveTestcaseName);
       formDataUpload.append("entity_data", JSON.stringify(employeeData));
-      formDataUpload.append("added_employees", JSON.stringify(nextAddedEmployees));
+      formDataUpload.append(
+        "added_employees",
+        JSON.stringify(nextAddedEmployees),
+      );
       formDataUpload.append("added_vehicles", JSON.stringify(addedVehicles));
 
       const res = await fetch(`${apiBase}/api/add-entity/`, {
@@ -550,14 +642,18 @@ export default function Loader() {
         return;
       }
 
-      const apiBase = import.meta.env.VITE_API_BASE_URL || "http://localhost:8000";
+      const apiBase =
+        import.meta.env.VITE_API_BASE_URL || "http://localhost:8000";
       const nextAddedVehicles = [...addedVehicles, vehicleData];
       const formDataUpload = new FormData();
       formDataUpload.append("entity_type", "vehicle");
       formDataUpload.append("testcase_name", effectiveTestcaseName);
       formDataUpload.append("entity_data", JSON.stringify(vehicleData));
       formDataUpload.append("added_employees", JSON.stringify(addedEmployees));
-      formDataUpload.append("added_vehicles", JSON.stringify(nextAddedVehicles));
+      formDataUpload.append(
+        "added_vehicles",
+        JSON.stringify(nextAddedVehicles),
+      );
 
       const res = await fetch(`${apiBase}/api/add-entity/`, {
         method: "POST",
@@ -592,8 +688,12 @@ export default function Loader() {
         >
           <Loader2 className="w-12 h-12 text-[var(--uber-green)] animate-spin" />
           <div>
-            <h2 className="text-lg font-semibold text-[#000]">Optimizing routes</h2>
-            <p className="text-sm text-[#757575] mt-1">This may take a moment</p>
+            <h2 className="text-lg font-semibold text-[#000]">
+              Optimizing routes
+            </h2>
+            <p className="text-sm text-[#757575] mt-1">
+              This may take a moment
+            </p>
           </div>
         </div>
       </div>
@@ -611,7 +711,9 @@ export default function Loader() {
             <AlertCircle className="w-7 h-7 text-red-600" />
           </div>
           <div>
-            <h2 className="text-lg font-semibold text-[#000]">Something went wrong</h2>
+            <h2 className="text-lg font-semibold text-[#000]">
+              Something went wrong
+            </h2>
             <p className="text-sm text-[#757575] mt-2">{error}</p>
           </div>
           <button
@@ -625,7 +727,6 @@ export default function Loader() {
       </div>
     );
   }
-
 
   /* ---------------- Main Layout ---------------- */
 
@@ -659,7 +760,11 @@ export default function Loader() {
               className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-[var(--radius-btn)] font-medium text-white transition-colors disabled:opacity-60"
               style={{ background: "var(--uber-black)" }}
             >
-              {isExporting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
+              {isExporting ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <Download className="w-4 h-4" />
+              )}
               {isExporting ? "Preparing…" : "Export Excel"}
             </button>
             <button
@@ -673,25 +778,38 @@ export default function Loader() {
           </div>
 
           <div className="rounded-[var(--radius-card)] p-4 border border-[#eee] bg-[#fafafa]">
-            <h3 className="text-xs font-semibold uppercase tracking-wide text-[#757575] mb-3">Summary</h3>
+            <h3 className="text-xs font-semibold uppercase tracking-wide text-[#757575] mb-3">
+              Summary
+            </h3>
             <div className="grid grid-cols-3 gap-3">
               <div>
                 <p className="text-xs text-[#757575]">Employees</p>
-                <p className="text-lg font-semibold text-[#000]">{employees.length}</p>
+                <p className="text-lg font-semibold text-[#000]">
+                  {employees.length}
+                </p>
               </div>
               <div>
                 <p className="text-xs text-[#757575]">Vehicles</p>
-                <p className="text-lg font-semibold text-[#000]">{new Set(schedule.map((s) => s.vehicle_id)).size}</p>
+                <p className="text-lg font-semibold text-[#000]">
+                  {new Set(schedule.map((s) => s.vehicle_id)).size}
+                </p>
               </div>
               <div>
                 <p className="text-xs text-[#757575]">Trips</p>
-                <p className="text-lg font-semibold text-[#000]">{trips.length}</p>
+                <p className="text-lg font-semibold text-[#000]">
+                  {trips.length}
+                </p>
               </div>
             </div>
           </div>
 
-          <div className="rounded-[var(--radius-card)] p-4 border border-[#eee] bg-white" style={{ boxShadow: "var(--shadow-card)" }}>
-            <h3 className="text-xs font-semibold uppercase tracking-wide text-[#757575] mb-3">Cost comparison</h3>
+          <div
+            className="rounded-[var(--radius-card)] p-4 border border-[#eee] bg-white"
+            style={{ boxShadow: "var(--shadow-card)" }}
+          >
+            <h3 className="text-xs font-semibold uppercase tracking-wide text-[#757575] mb-3">
+              Cost comparison
+            </h3>
             <div className="space-y-2 text-sm">
               <div className="flex justify-between">
                 <span className="text-[#616161]">Baseline</span>
@@ -699,41 +817,75 @@ export default function Loader() {
               </div>
               <div className="flex justify-between">
                 <span className="text-[#616161]">Optimized</span>
-                <span className="font-medium">₹{optimizedTotal.toFixed(2)}</span>
+                <span className="font-medium">
+                  ₹{optimizedTotal.toFixed(2)}
+                </span>
               </div>
               <div className="flex justify-between pt-2 border-t border-[#eee]">
                 <span className="text-[#616161]">Savings</span>
-                <span className="font-semibold" style={{ color: savingsTotal >= 0 ? "var(--uber-green)" : "#b91c1c" }}>
-                  ₹{Math.abs(savingsTotal).toFixed(2)} ({Math.abs(savingsTotalPct).toFixed(1)}%) {savingsTotal >= 0 ? "saved" : "increase"}
+                <span
+                  className="font-semibold"
+                  style={{
+                    color: savingsTotal >= 0 ? "var(--uber-green)" : "#b91c1c",
+                  }}
+                >
+                  ₹{Math.abs(savingsTotal).toFixed(2)} (
+                  {Math.abs(savingsTotalPct).toFixed(1)}%){" "}
+                  {savingsTotal >= 0 ? "saved" : "increase"}
                 </span>
               </div>
             </div>
             {employeeCostComparison.length > 0 && (
               <div className="mt-3">
-                <p className="text-xs font-medium text-[#757575] mb-2">Per employee</p>
+                <p className="text-xs font-medium text-[#757575] mb-2">
+                  Per employee
+                </p>
                 <div className="max-h-40 overflow-y-auto rounded-lg border border-[#eee] bg-white">
                   <div className="flex items-center px-3 py-2 bg-[#fafafa] border-b border-[#eee] sticky top-0 z-10">
-                    <div className="flex-1 text-xs font-medium text-[#616161]">ID</div>
-                    <div className="w-24 text-right text-xs font-medium text-[#616161]">Base</div>
-                    <div className="w-24 text-right text-xs font-medium text-[#616161]">Opt</div>
-                    <div className="w-28 text-right text-xs font-medium text-[#616161]">Save %</div>
+                    <div className="flex-1 text-xs font-medium text-[#616161]">
+                      ID
+                    </div>
+                    <div className="w-24 text-right text-xs font-medium text-[#616161]">
+                      Base
+                    </div>
+                    <div className="w-24 text-right text-xs font-medium text-[#616161]">
+                      Opt
+                    </div>
+                    <div className="w-28 text-right text-xs font-medium text-[#616161]">
+                      Save %
+                    </div>
                   </div>
                   <div>
                     {employeeCostComparison.map((row, i) => {
-                      const saveColor = Number(row.savings || 0) >= 0 ? "var(--uber-green)" : "#b91c1c";
-                      const savePct = Math.abs(Number(row.baseline_cost || 0)) > 0
-                        ? `${((Number(row.savings || 0) / Number(row.baseline_cost || 0)) * 100).toFixed(1)}%`
-                        : "0%";
+                      const saveColor =
+                        Number(row.savings || 0) >= 0
+                          ? "var(--uber-green)"
+                          : "#b91c1c";
+                      const savePct =
+                        Math.abs(Number(row.baseline_cost || 0)) > 0
+                          ? `${((Number(row.savings || 0) / Number(row.baseline_cost || 0)) * 100).toFixed(1)}%`
+                          : "0%";
                       return (
                         <div
                           key={row.employee_id}
-                          className={`flex items-center px-3 py-2 text-sm ${i % 2 === 0 ? 'bg-white' : 'bg-[#fbfbfb]'} hover:bg-[#f8f8f8]`}
-                          style={{ borderTop: '1px solid rgba(0,0,0,0.04)' }}
+                          className={`flex items-center px-3 py-2 text-sm ${i % 2 === 0 ? "bg-white" : "bg-[#fbfbfb]"} hover:bg-[#f8f8f8]`}
+                          style={{ borderTop: "1px solid rgba(0,0,0,0.04)" }}
                         >
-                          <div className="flex-1 text-[#424242]">{row.employee_id}</div>
-                          <div className="w-24 text-right text-[#424242]">₹{Number(row.baseline_cost || 0).toFixed(2)}</div>
-                          <div className="w-24 text-right text-[#424242]">₹{Number(row.optimized_cost || 0).toFixed(2)}</div>
-                          <div className="w-28 text-right font-medium" style={{ color: saveColor }}>{savePct}</div>
+                          <div className="flex-1 text-[#424242]">
+                            {row.employee_id}
+                          </div>
+                          <div className="w-24 text-right text-[#424242]">
+                            ₹{Number(row.baseline_cost || 0).toFixed(2)}
+                          </div>
+                          <div className="w-24 text-right text-[#424242]">
+                            ₹{Number(row.optimized_cost || 0).toFixed(2)}
+                          </div>
+                          <div
+                            className="w-28 text-right font-medium"
+                            style={{ color: saveColor }}
+                          >
+                            {savePct}
+                          </div>
                         </div>
                       );
                     })}
@@ -743,43 +895,104 @@ export default function Loader() {
             )}
           </div>
 
+          <div
+            className="rounded-[var(--radius-card)] p-4 border border-[#eee] bg-white"
+            style={{ boxShadow: "var(--shadow-card)" }}
+          >
+            <h3 className="text-xs font-semibold uppercase tracking-wide text-[#757575] mb-3">
+              Time comparison
+            </h3>
+            <div className="space-y-2 text-sm">
+              <div className="flex justify-between">
+                <span className="text-[#616161]">Baseline</span>
+                <span className="font-medium">
+                  {formatDurationText(totalBaselineTimeMin)}
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-[#616161]">Optimized</span>
+                <span className="font-medium">
+                  {formatDurationText(totalOptimizedTimeMin)}
+                </span>
+              </div>
+              <div className="flex justify-between pt-2 border-t border-[#eee]">
+                <span className="text-[#616161]">Savings</span>
+                <span
+                  className="font-semibold"
+                  style={{
+                    color:
+                      timeSavingsMin >= 0 ? "var(--uber-green)" : "#b91c1c",
+                  }}
+                >
+                  {formatDurationText(Math.abs(timeSavingsMin))} (
+                  {Math.abs(timeSavingsPct).toFixed(1)}%){" "}
+                  {timeSavingsMin >= 0 ? "saved" : "increase"}
+                </span>
+              </div>
+            </div>
+          </div>
+
           <div>
             <div className="flex items-center justify-between mb-2">
-              <h3 className="text-xs font-semibold uppercase tracking-wide text-[#757575]">Trips</h3>
+              <h3 className="text-xs font-semibold uppercase tracking-wide text-[#757575]">
+                Trips
+              </h3>
               <button
                 type="button"
-                onClick={() => { setSelectedTripIndex(null); setShowRoutes(true); }}
+                onClick={() => {
+                  setSelectedTripIndex(null);
+                  setShowRoutes(true);
+                }}
                 className="text-xs font-medium text-[var(--uber-green)] hover:underline"
               >
                 Clear Filter
               </button>
             </div>
             <div className="space-y-2">
-              {(tripsExpanded ? schedule : schedule.slice(0, 4)).map((item, idx) => (
-                <button
-                  key={idx}
-                  type="button"
-                  onClick={() => { setSelectedTripIndex(idx); setShowRoutes(true); }}
-                  className="w-full text-left rounded-[var(--radius-btn)] p-3 transition-colors border"
-                  style={{
-                    borderColor: selectedTripIndex === idx ? COLORS[idx % COLORS.length] : "#eee",
-                    background: selectedTripIndex === idx ? `${COLORS[idx % COLORS.length]}10` : "#fff",
-                  }}
-                >
-                  <div className="flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full shrink-0" style={{ background: COLORS[idx % COLORS.length] }} />
-                    <span className="font-medium text-[#000]">{item.vehicle_id}</span>
-                    <span className="text-xs text-[#757575]">({item.trip_id})</span>
-                  </div>
-                  <div className="flex items-center gap-2 mt-1 text-sm text-[#616161]">
-                    <User className="w-3.5 h-3.5" />
-                    {item.employees.join(", ")}
-                  </div>
-                  <div className="text-xs text-[#757575] mt-0.5">
-                    {formatTime(tripStartMinByIndex[idx])} → {formatTime(item.arrival_min)}
-                  </div>
-                </button>
-              ))}
+              {(tripsExpanded ? schedule : schedule.slice(0, 4)).map(
+                (item, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => {
+                      setSelectedTripIndex(idx);
+                      setShowRoutes(true);
+                    }}
+                    className="w-full text-left rounded-[var(--radius-btn)] p-3 transition-colors border"
+                    style={{
+                      borderColor:
+                        selectedTripIndex === idx
+                          ? COLORS[idx % COLORS.length]
+                          : "#eee",
+                      background:
+                        selectedTripIndex === idx
+                          ? `${COLORS[idx % COLORS.length]}10`
+                          : "#fff",
+                    }}
+                  >
+                    <div className="flex items-center gap-2">
+                      <span
+                        className="w-2 h-2 rounded-full shrink-0"
+                        style={{ background: COLORS[idx % COLORS.length] }}
+                      />
+                      <span className="font-medium text-[#000]">
+                        {item.vehicle_id}
+                      </span>
+                      <span className="text-xs text-[#757575]">
+                        ({item.trip_id})
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-2 mt-1 text-sm text-[#616161]">
+                      <User className="w-3.5 h-3.5" />
+                      {item.employees.join(", ")}
+                    </div>
+                    <div className="text-xs text-[#757575] mt-0.5">
+                      {formatTime(tripStartMinByIndex[idx])} →{" "}
+                      {formatTime(item.arrival_min)}
+                    </div>
+                  </button>
+                ),
+              )}
             </div>
             {schedule.length > 4 && (
               <div className="mt-2">
@@ -872,7 +1085,8 @@ export default function Loader() {
             const tripInfo = getEmployeeTripInfo(emp.employee_id);
             const employeeTripIndex = empTripIndex.get(emp.employee_id);
             const isDimmed =
-              selectedTripIndex !== null && employeeTripIndex !== selectedTripIndex;
+              selectedTripIndex !== null &&
+              employeeTripIndex !== selectedTripIndex;
 
             return (
               <Marker
@@ -901,9 +1115,7 @@ export default function Loader() {
                         <strong>Dropoff:</strong> {tripInfo.arrival}
                       </>
                     ) : (
-                      <div style={{ color: "gray" }}>
-                        No trip assigned
-                      </div>
+                      <div style={{ color: "gray" }}>No trip assigned</div>
                     )}
                   </div>
                 </Popup>
@@ -913,71 +1125,155 @@ export default function Loader() {
 
           {/* Routes */}
           {showRoutes &&
-            routes.map((r, idx) => (
-              selectedTripIndex !== null && selectedTripIndex !== r.tripIndex ? null : (
+            routes.map((r, idx) =>
+              selectedTripIndex !== null &&
+              selectedTripIndex !== r.tripIndex ? null : (
                 <Polyline
                   key={idx}
                   positions={r.coords}
                   pathOptions={{ color: r.color, weight: 4 }}
                 />
-              )
-            ))}
+              ),
+            )}
         </MapContainer>
       </div>
 
       {/* Employee Modal — Uber-style card */}
       {showEmployeeModal && (
-        <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm" onClick={() => !isAdding && setShowEmployeeModal(false)}>
-          <div className="bg-white rounded-2xl w-full max-w-md max-h-[90vh] overflow-hidden flex flex-col shadow-[var(--shadow-modal)]" onClick={(e) => e.stopPropagation()}>
+        <div
+          className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm"
+          onClick={() => !isAdding && setShowEmployeeModal(false)}
+        >
+          <div
+            className="bg-white rounded-2xl w-full max-w-md max-h-[90vh] overflow-hidden flex flex-col shadow-[var(--shadow-modal)]"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="flex items-center justify-between px-6 py-4 border-b border-[#eee]">
-              <h3 className="text-lg font-semibold text-[#000]">Add employee</h3>
-              <button type="button" onClick={() => !isAdding && setShowEmployeeModal(false)} className="p-2 rounded-lg hover:bg-[#f6f6f6] text-[#616161]" aria-label="Close">
+              <h3 className="text-lg font-semibold text-[#000]">
+                Add employee
+              </h3>
+              <button
+                type="button"
+                onClick={() => !isAdding && setShowEmployeeModal(false)}
+                className="p-2 rounded-lg hover:bg-[#f6f6f6] text-[#616161]"
+                aria-label="Close"
+              >
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <form onSubmit={handleAddEmployee} className="flex-1 overflow-y-auto">
+            <form
+              onSubmit={handleAddEmployee}
+              className="flex-1 overflow-y-auto"
+            >
               <div className="p-6 space-y-4">
                 <div>
-                  <label className="block text-sm font-medium text-[#424242] mb-1">Employee ID *</label>
-                  <input name="employee_id" required className="w-full px-3 py-2.5 rounded-[var(--radius-btn)] border border-[#e0e0e0] bg-white focus:outline-none focus:ring-2 focus:ring-[#000] focus:border-transparent" />
+                  <label className="block text-sm font-medium text-[#424242] mb-1">
+                    Employee ID *
+                  </label>
+                  <input
+                    name="employee_id"
+                    required
+                    className="w-full px-3 py-2.5 rounded-[var(--radius-btn)] border border-[#e0e0e0] bg-white focus:outline-none focus:ring-2 focus:ring-[#000] focus:border-transparent"
+                  />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-[#424242] mb-1">Priority (1–5) *</label>
-                  <input name="priority" type="number" min="1" max="5" required className="w-full px-3 py-2.5 rounded-[var(--radius-btn)] border border-[#e0e0e0] bg-white focus:outline-none focus:ring-2 focus:ring-[#000] focus:border-transparent" />
+                  <label className="block text-sm font-medium text-[#424242] mb-1">
+                    Priority (1–5) *
+                  </label>
+                  <input
+                    name="priority"
+                    type="number"
+                    min="1"
+                    max="5"
+                    required
+                    className="w-full px-3 py-2.5 rounded-[var(--radius-btn)] border border-[#e0e0e0] bg-white focus:outline-none focus:ring-2 focus:ring-[#000] focus:border-transparent"
+                  />
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-sm font-medium text-[#424242] mb-1">Pickup Lat *</label>
-                    <input name="pickup_lat" type="number" step="any" required className="w-full px-3 py-2.5 rounded-[var(--radius-btn)] border border-[#e0e0e0] bg-white focus:outline-none focus:ring-2 focus:ring-[#000] focus:border-transparent" />
+                    <label className="block text-sm font-medium text-[#424242] mb-1">
+                      Pickup Lat *
+                    </label>
+                    <input
+                      name="pickup_lat"
+                      type="number"
+                      step="any"
+                      required
+                      className="w-full px-3 py-2.5 rounded-[var(--radius-btn)] border border-[#e0e0e0] bg-white focus:outline-none focus:ring-2 focus:ring-[#000] focus:border-transparent"
+                    />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-[#424242] mb-1">Pickup Lng *</label>
-                    <input name="pickup_lng" type="number" step="any" required className="w-full px-3 py-2.5 rounded-[var(--radius-btn)] border border-[#e0e0e0] bg-white focus:outline-none focus:ring-2 focus:ring-[#000] focus:border-transparent" />
+                    <label className="block text-sm font-medium text-[#424242] mb-1">
+                      Pickup Lng *
+                    </label>
+                    <input
+                      name="pickup_lng"
+                      type="number"
+                      step="any"
+                      required
+                      className="w-full px-3 py-2.5 rounded-[var(--radius-btn)] border border-[#e0e0e0] bg-white focus:outline-none focus:ring-2 focus:ring-[#000] focus:border-transparent"
+                    />
                   </div>
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-sm font-medium text-[#424242] mb-1">Drop Lat *</label>
-                    <input name="drop_lat" type="number" step="any" required className="w-full px-3 py-2.5 rounded-[var(--radius-btn)] border border-[#e0e0e0] bg-white focus:outline-none focus:ring-2 focus:ring-[#000] focus:border-transparent" />
+                    <label className="block text-sm font-medium text-[#424242] mb-1">
+                      Drop Lat *
+                    </label>
+                    <input
+                      name="drop_lat"
+                      type="number"
+                      step="any"
+                      required
+                      className="w-full px-3 py-2.5 rounded-[var(--radius-btn)] border border-[#e0e0e0] bg-white focus:outline-none focus:ring-2 focus:ring-[#000] focus:border-transparent"
+                    />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-[#424242] mb-1">Drop Lng *</label>
-                    <input name="drop_lng" type="number" step="any" required className="w-full px-3 py-2.5 rounded-[var(--radius-btn)] border border-[#e0e0e0] bg-white focus:outline-none focus:ring-2 focus:ring-[#000] focus:border-transparent" />
+                    <label className="block text-sm font-medium text-[#424242] mb-1">
+                      Drop Lng *
+                    </label>
+                    <input
+                      name="drop_lng"
+                      type="number"
+                      step="any"
+                      required
+                      className="w-full px-3 py-2.5 rounded-[var(--radius-btn)] border border-[#e0e0e0] bg-white focus:outline-none focus:ring-2 focus:ring-[#000] focus:border-transparent"
+                    />
                   </div>
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-sm font-medium text-[#424242] mb-1">Earliest pickup *</label>
-                    <input name="earliest_pickup" type="time" required className="w-full px-3 py-2.5 rounded-[var(--radius-btn)] border border-[#e0e0e0] bg-white focus:outline-none focus:ring-2 focus:ring-[#000] focus:border-transparent" />
+                    <label className="block text-sm font-medium text-[#424242] mb-1">
+                      Earliest pickup *
+                    </label>
+                    <input
+                      name="earliest_pickup"
+                      type="time"
+                      required
+                      className="w-full px-3 py-2.5 rounded-[var(--radius-btn)] border border-[#e0e0e0] bg-white focus:outline-none focus:ring-2 focus:ring-[#000] focus:border-transparent"
+                    />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-[#424242] mb-1">Latest drop *</label>
-                    <input name="latest_drop" type="time" required className="w-full px-3 py-2.5 rounded-[var(--radius-btn)] border border-[#e0e0e0] bg-white focus:outline-none focus:ring-2 focus:ring-[#000] focus:border-transparent" />
+                    <label className="block text-sm font-medium text-[#424242] mb-1">
+                      Latest drop *
+                    </label>
+                    <input
+                      name="latest_drop"
+                      type="time"
+                      required
+                      className="w-full px-3 py-2.5 rounded-[var(--radius-btn)] border border-[#e0e0e0] bg-white focus:outline-none focus:ring-2 focus:ring-[#000] focus:border-transparent"
+                    />
                   </div>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-[#424242] mb-1">Vehicle preference *</label>
-                  <select name="vehicle_preference" required className="w-full px-3 py-2.5 rounded-[var(--radius-btn)] border border-[#e0e0e0] bg-white focus:outline-none focus:ring-2 focus:ring-[#000] focus:border-transparent">
+                  <label className="block text-sm font-medium text-[#424242] mb-1">
+                    Vehicle preference *
+                  </label>
+                  <select
+                    name="vehicle_preference"
+                    required
+                    className="w-full px-3 py-2.5 rounded-[var(--radius-btn)] border border-[#e0e0e0] bg-white focus:outline-none focus:ring-2 focus:ring-[#000] focus:border-transparent"
+                  >
                     <option value="">Select…</option>
                     <option value="any">Any</option>
                     <option value="premium">Premium</option>
@@ -985,8 +1281,14 @@ export default function Loader() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-[#424242] mb-1">Sharing preference *</label>
-                  <select name="sharing_preference" required className="w-full px-3 py-2.5 rounded-[var(--radius-btn)] border border-[#e0e0e0] bg-white focus:outline-none focus:ring-2 focus:ring-[#000] focus:border-transparent">
+                  <label className="block text-sm font-medium text-[#424242] mb-1">
+                    Sharing preference *
+                  </label>
+                  <select
+                    name="sharing_preference"
+                    required
+                    className="w-full px-3 py-2.5 rounded-[var(--radius-btn)] border border-[#e0e0e0] bg-white focus:outline-none focus:ring-2 focus:ring-[#000] focus:border-transparent"
+                  >
                     <option value="">Select…</option>
                     <option value="any">Any</option>
                     <option value="single">Single</option>
@@ -996,21 +1298,48 @@ export default function Loader() {
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-sm font-medium text-[#424242] mb-1">Baseline cost *</label>
-                    <input name="baseline_cost" type="number" step="any" required className="w-full px-3 py-2.5 rounded-[var(--radius-btn)] border border-[#e0e0e0] bg-white focus:outline-none focus:ring-2 focus:ring-[#000] focus:border-transparent" />
+                    <label className="block text-sm font-medium text-[#424242] mb-1">
+                      Baseline cost *
+                    </label>
+                    <input
+                      name="baseline_cost"
+                      type="number"
+                      step="any"
+                      required
+                      className="w-full px-3 py-2.5 rounded-[var(--radius-btn)] border border-[#e0e0e0] bg-white focus:outline-none focus:ring-2 focus:ring-[#000] focus:border-transparent"
+                    />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-[#424242] mb-1">Baseline time (min) *</label>
-                    <input name="baseline_time" type="number" step="any" required className="w-full px-3 py-2.5 rounded-[var(--radius-btn)] border border-[#e0e0e0] bg-white focus:outline-none focus:ring-2 focus:ring-[#000] focus:border-transparent" />
+                    <label className="block text-sm font-medium text-[#424242] mb-1">
+                      Baseline time (min) *
+                    </label>
+                    <input
+                      name="baseline_time"
+                      type="number"
+                      step="any"
+                      required
+                      className="w-full px-3 py-2.5 rounded-[var(--radius-btn)] border border-[#e0e0e0] bg-white focus:outline-none focus:ring-2 focus:ring-[#000] focus:border-transparent"
+                    />
                   </div>
                 </div>
               </div>
               <div className="flex gap-3 px-6 py-4 border-t border-[#eee] bg-[#fafafa]">
-                <button type="button" onClick={() => !isAdding && setShowEmployeeModal(false)} disabled={isAdding} className="flex-1 py-2.5 rounded-[var(--radius-btn)] font-medium text-[#424242] bg-white border border-[#e0e0e0] hover:bg-[#f6f6f6] disabled:opacity-50">
+                <button
+                  type="button"
+                  onClick={() => !isAdding && setShowEmployeeModal(false)}
+                  disabled={isAdding}
+                  className="flex-1 py-2.5 rounded-[var(--radius-btn)] font-medium text-[#424242] bg-white border border-[#e0e0e0] hover:bg-[#f6f6f6] disabled:opacity-50"
+                >
                   Cancel
                 </button>
-                <button type="submit" disabled={isAdding} className="flex-1 py-2.5 rounded-[var(--radius-btn)] font-medium text-white bg-[#000] hover:bg-[#111] disabled:opacity-50 flex items-center justify-center gap-2">
-                  {isAdding ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
+                <button
+                  type="submit"
+                  disabled={isAdding}
+                  className="flex-1 py-2.5 rounded-[var(--radius-btn)] font-medium text-white bg-[#000] hover:bg-[#111] disabled:opacity-50 flex items-center justify-center gap-2"
+                >
+                  {isAdding ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : null}
                   {isAdding ? "Adding…" : "Add employee"}
                 </button>
               </div>
@@ -1021,51 +1350,124 @@ export default function Loader() {
 
       {/* Vehicle Modal — Uber-style card */}
       {showVehicleModal && (
-        <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm" onClick={() => !isAdding && setShowVehicleModal(false)}>
-          <div className="bg-white rounded-2xl w-full max-w-md max-h-[90vh] overflow-hidden flex flex-col shadow-[var(--shadow-modal)]" onClick={(e) => e.stopPropagation()}>
+        <div
+          className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm"
+          onClick={() => !isAdding && setShowVehicleModal(false)}
+        >
+          <div
+            className="bg-white rounded-2xl w-full max-w-md max-h-[90vh] overflow-hidden flex flex-col shadow-[var(--shadow-modal)]"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="flex items-center justify-between px-6 py-4 border-b border-[#eee]">
               <h3 className="text-lg font-semibold text-[#000]">Add vehicle</h3>
-              <button type="button" onClick={() => !isAdding && setShowVehicleModal(false)} className="p-2 rounded-lg hover:bg-[#f6f6f6] text-[#616161]" aria-label="Close">
+              <button
+                type="button"
+                onClick={() => !isAdding && setShowVehicleModal(false)}
+                className="p-2 rounded-lg hover:bg-[#f6f6f6] text-[#616161]"
+                aria-label="Close"
+              >
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <form onSubmit={handleAddVehicle} className="flex-1 overflow-y-auto">
+            <form
+              onSubmit={handleAddVehicle}
+              className="flex-1 overflow-y-auto"
+            >
               <div className="p-6 space-y-4">
                 <div>
-                  <label className="block text-sm font-medium text-[#424242] mb-1">Vehicle ID *</label>
-                  <input name="vehicle_id" required className="w-full px-3 py-2.5 rounded-[var(--radius-btn)] border border-[#e0e0e0] bg-white focus:outline-none focus:ring-2 focus:ring-[#000] focus:border-transparent" />
+                  <label className="block text-sm font-medium text-[#424242] mb-1">
+                    Vehicle ID *
+                  </label>
+                  <input
+                    name="vehicle_id"
+                    required
+                    className="w-full px-3 py-2.5 rounded-[var(--radius-btn)] border border-[#e0e0e0] bg-white focus:outline-none focus:ring-2 focus:ring-[#000] focus:border-transparent"
+                  />
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-sm font-medium text-[#424242] mb-1">Capacity *</label>
-                    <input name="capacity" type="number" min="1" required className="w-full px-3 py-2.5 rounded-[var(--radius-btn)] border border-[#e0e0e0] bg-white focus:outline-none focus:ring-2 focus:ring-[#000] focus:border-transparent" />
+                    <label className="block text-sm font-medium text-[#424242] mb-1">
+                      Capacity *
+                    </label>
+                    <input
+                      name="capacity"
+                      type="number"
+                      min="1"
+                      required
+                      className="w-full px-3 py-2.5 rounded-[var(--radius-btn)] border border-[#e0e0e0] bg-white focus:outline-none focus:ring-2 focus:ring-[#000] focus:border-transparent"
+                    />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-[#424242] mb-1">Cost per km *</label>
-                    <input name="cost_per_km" type="number" step="any" required className="w-full px-3 py-2.5 rounded-[var(--radius-btn)] border border-[#e0e0e0] bg-white focus:outline-none focus:ring-2 focus:ring-[#000] focus:border-transparent" />
+                    <label className="block text-sm font-medium text-[#424242] mb-1">
+                      Cost per km *
+                    </label>
+                    <input
+                      name="cost_per_km"
+                      type="number"
+                      step="any"
+                      required
+                      className="w-full px-3 py-2.5 rounded-[var(--radius-btn)] border border-[#e0e0e0] bg-white focus:outline-none focus:ring-2 focus:ring-[#000] focus:border-transparent"
+                    />
                   </div>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-[#424242] mb-1">Avg speed (km/h) *</label>
-                  <input name="avg_speed_kmph" type="number" step="any" required className="w-full px-3 py-2.5 rounded-[var(--radius-btn)] border border-[#e0e0e0] bg-white focus:outline-none focus:ring-2 focus:ring-[#000] focus:border-transparent" />
+                  <label className="block text-sm font-medium text-[#424242] mb-1">
+                    Avg speed (km/h) *
+                  </label>
+                  <input
+                    name="avg_speed_kmph"
+                    type="number"
+                    step="any"
+                    required
+                    className="w-full px-3 py-2.5 rounded-[var(--radius-btn)] border border-[#e0e0e0] bg-white focus:outline-none focus:ring-2 focus:ring-[#000] focus:border-transparent"
+                  />
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-sm font-medium text-[#424242] mb-1">Current Lat *</label>
-                    <input name="current_lat" type="number" step="any" required className="w-full px-3 py-2.5 rounded-[var(--radius-btn)] border border-[#e0e0e0] bg-white focus:outline-none focus:ring-2 focus:ring-[#000] focus:border-transparent" />
+                    <label className="block text-sm font-medium text-[#424242] mb-1">
+                      Current Lat *
+                    </label>
+                    <input
+                      name="current_lat"
+                      type="number"
+                      step="any"
+                      required
+                      className="w-full px-3 py-2.5 rounded-[var(--radius-btn)] border border-[#e0e0e0] bg-white focus:outline-none focus:ring-2 focus:ring-[#000] focus:border-transparent"
+                    />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-[#424242] mb-1">Current Lng *</label>
-                    <input name="current_lng" type="number" step="any" required className="w-full px-3 py-2.5 rounded-[var(--radius-btn)] border border-[#e0e0e0] bg-white focus:outline-none focus:ring-2 focus:ring-[#000] focus:border-transparent" />
+                    <label className="block text-sm font-medium text-[#424242] mb-1">
+                      Current Lng *
+                    </label>
+                    <input
+                      name="current_lng"
+                      type="number"
+                      step="any"
+                      required
+                      className="w-full px-3 py-2.5 rounded-[var(--radius-btn)] border border-[#e0e0e0] bg-white focus:outline-none focus:ring-2 focus:ring-[#000] focus:border-transparent"
+                    />
                   </div>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-[#424242] mb-1">Available from *</label>
-                  <input name="available_from" type="time" required className="w-full px-3 py-2.5 rounded-[var(--radius-btn)] border border-[#e0e0e0] bg-white focus:outline-none focus:ring-2 focus:ring-[#000] focus:border-transparent" />
+                  <label className="block text-sm font-medium text-[#424242] mb-1">
+                    Available from *
+                  </label>
+                  <input
+                    name="available_from"
+                    type="time"
+                    required
+                    className="w-full px-3 py-2.5 rounded-[var(--radius-btn)] border border-[#e0e0e0] bg-white focus:outline-none focus:ring-2 focus:ring-[#000] focus:border-transparent"
+                  />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-[#424242] mb-1">Category *</label>
-                  <select name="category" required className="w-full px-3 py-2.5 rounded-[var(--radius-btn)] border border-[#e0e0e0] bg-white focus:outline-none focus:ring-2 focus:ring-[#000] focus:border-transparent">
+                  <label className="block text-sm font-medium text-[#424242] mb-1">
+                    Category *
+                  </label>
+                  <select
+                    name="category"
+                    required
+                    className="w-full px-3 py-2.5 rounded-[var(--radius-btn)] border border-[#e0e0e0] bg-white focus:outline-none focus:ring-2 focus:ring-[#000] focus:border-transparent"
+                  >
                     <option value="">Select…</option>
                     <option value="premium">Premium</option>
                     <option value="normal">Normal</option>
@@ -1073,11 +1475,22 @@ export default function Loader() {
                 </div>
               </div>
               <div className="flex gap-3 px-6 py-4 border-t border-[#eee] bg-[#fafafa]">
-                <button type="button" onClick={() => !isAdding && setShowVehicleModal(false)} disabled={isAdding} className="flex-1 py-2.5 rounded-[var(--radius-btn)] font-medium text-[#424242] bg-white border border-[#e0e0e0] hover:bg-[#f6f6f6] disabled:opacity-50">
+                <button
+                  type="button"
+                  onClick={() => !isAdding && setShowVehicleModal(false)}
+                  disabled={isAdding}
+                  className="flex-1 py-2.5 rounded-[var(--radius-btn)] font-medium text-[#424242] bg-white border border-[#e0e0e0] hover:bg-[#f6f6f6] disabled:opacity-50"
+                >
                   Cancel
                 </button>
-                <button type="submit" disabled={isAdding} className="flex-1 py-2.5 rounded-[var(--radius-btn)] font-medium text-white bg-[#000] hover:bg-[#111] disabled:opacity-50 flex items-center justify-center gap-2">
-                  {isAdding ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
+                <button
+                  type="submit"
+                  disabled={isAdding}
+                  className="flex-1 py-2.5 rounded-[var(--radius-btn)] font-medium text-white bg-[#000] hover:bg-[#111] disabled:opacity-50 flex items-center justify-center gap-2"
+                >
+                  {isAdding ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : null}
                   {isAdding ? "Adding…" : "Add vehicle"}
                 </button>
               </div>
