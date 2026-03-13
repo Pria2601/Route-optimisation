@@ -240,7 +240,6 @@ export default function Loader() {
   const optimizedTotal = Number(costComparison?.optimized_total || 0);
   const savingsTotal = Number(costComparison?.savings_total || 0);
   const savingsTotalPct = baselineTotal > 0 ? (savingsTotal / baselineTotal) * 100 : 0;
-
   const totalBaselineTimeMin = employeeCostComparison.reduce(
     (sum, row) => sum + Number(row.baseline_time_min || 0),
     0
