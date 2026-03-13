@@ -251,17 +251,6 @@ export default function Loader() {
   const savingsTotal = Number(costComparison?.savings_total || 0);
   const savingsTotalPct = baselineTotal > 0 ? (savingsTotal / baselineTotal) * 100 : 0;
 
-  const totalBaselineTimeMin = employeeCostComparison.reduce(
-    (sum, row) => sum + Number(row.baseline_time_min || 0),
-    0
-  );
-  const totalOptimizedTimeMin = employeeCostComparison.reduce(
-    (sum, row) => sum + Number(row.optimized_time_min || 0),
-    0
-  );
-  const timeSavingsMin = totalBaselineTimeMin - totalOptimizedTimeMin;
-  const timeSavingsPct = totalBaselineTimeMin > 0 ? (timeSavingsMin / totalBaselineTimeMin) * 100 : 0;
-
   const employeeMap = useMemo(() => {
     const map = new Map();
     employees.forEach((emp) => map.set(emp.employee_id, emp));
@@ -812,26 +801,6 @@ const straightRoutes = useMemo(() => {
                 </div>
               </div>
             )}
-          </div>
-
-          <div className="rounded-[var(--radius-card)] p-4 border border-[#eee] bg-white" style={{ boxShadow: "var(--shadow-card)" }}>
-            <h3 className="text-xs font-semibold uppercase tracking-wide text-[#757575] mb-3">Time comparison</h3>
-            <div className="space-y-2 text-sm">
-              <div className="flex justify-between">
-                <span className="text-[#616161]">Baseline</span>
-                <span className="font-medium">{formatTime(totalBaselineTimeMin)}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-[#616161]">Optimized</span>
-                <span className="font-medium">{formatTime(totalOptimizedTimeMin)}</span>
-              </div>
-              <div className="flex justify-between pt-2 border-t border-[#eee]">
-                <span className="text-[#616161]">Savings</span>
-                <span className="font-semibold" style={{ color: timeSavingsMin >= 0 ? "var(--uber-green)" : "#b91c1c" }}>
-                  {formatTime(Math.abs(timeSavingsMin))} ({Math.abs(timeSavingsPct).toFixed(1)}%) {timeSavingsMin >= 0 ? "saved" : "increase"}
-                </span>
-              </div>
-            </div>
           </div>
 
           <div>
